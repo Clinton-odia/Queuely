@@ -1,13 +1,7 @@
 import { useState } from "react";
 import "./landing.css";
 
-const STATUSES = ["Open", "In progress", "Closed"];
-
-const INITIAL_TICKETS = [
-  { id: "Q-104", title: "Printer on floor 2 jams on every double-sided job", owner: "Ada", status: 0 },
-  { id: "Q-103", title: "New hire needs laptop and VPN access by Monday", owner: "Tunde", status: 1 },
-  { id: "Q-102", title: "Invoice 2291 shows the wrong billing address", owner: "Ife", status: 2 },
-];
+const STATUSES = ["Open", "In progress", "Closed"] as const;
 
 interface TicketItem {
   id: string;
@@ -22,13 +16,15 @@ interface TicketProps {
 }
 
 function Ticket({ ticket, onAdvance }: TicketProps) {
-  const status = STATUSES[ticket.status];
+  const status = STATUSES[ticket.status] ?? STATUSES[0];
   return (
     <article className={`ticket ticket--${ticket.status}`}>
       <div className="ticket__main">
         <p className="ticket__id">{ticket.id}</p>
         <h3 className="ticket__title">{ticket.title}</h3>
-        <p className="ticket__owner">Assigned to {ticket.owner}</p>
+        <p className="ticket__owner">
+          <span className="ticket__owner-label">Assigned to</span> {ticket.owner}
+        </p>
       </div>
       <div className="ticket__stub">
         <button
@@ -45,7 +41,7 @@ function Ticket({ ticket, onAdvance }: TicketProps) {
 }
 
 export default function Landing() {
-  const [tickets, setTickets] = useState(INITIAL_TICKETS);
+  const [tickets, setTickets] = useState<TicketItem[]>(INITIAL_TICKETS);
 
   const advance = (id: string) =>
     setTickets((list) =>
@@ -79,7 +75,7 @@ export default function Landing() {
           </div>
 
           <div className="hero__board" aria-label="Example tickets">
-            <p className="hero__hint">Try it: select a status to move a ticket forward.</p>
+            <p className="hero__hint">Try it: click a status to move a ticket forward.</p>
             {tickets.map((t) => (
               <Ticket key={t.id} ticket={t} onAdvance={() => advance(t.id)} />
             ))}
@@ -127,15 +123,24 @@ export default function Landing() {
         </section>
 
         <section className="cta">
-          <h2>Start with one ticket.</h2>
+          <div className="cta__copy">
+            <h2>Start with one ticket.</h2>
+            <p className="cta__lead">Stop losing requests in chat. Free while in beta.</p>
+          </div>
           <a className="btn btn--primary" href="/app">Open the board</a>
         </section>
       </main>
 
       <footer className="lp__footer">
         <p>Queuely is a demo project.</p>
-        <a href="https://github.com/Clinton-odia">GitHub</a>
+        <a href="https://github.com/Clinton-odia/Queuely" target="_blank" rel="noreferrer">GitHub ↗</a>
       </footer>
     </div>
   );
 }
+
+const INITIAL_TICKETS: TicketItem[] = [
+  { id: "Q-104", title: "Printer on floor 2 jams on every double-sided job", owner: "Ada", status: 0 },
+  { id: "Q-103", title: "New hire needs laptop and VPN access by Monday", owner: "Tunde", status: 1 },
+  { id: "Q-102", title: "Invoice 2291 shows the wrong billing address", owner: "Ife", status: 2 },
+];
