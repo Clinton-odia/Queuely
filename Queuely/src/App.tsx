@@ -9,7 +9,19 @@ const INITIAL_TICKETS = [
   { id: "Q-102", title: "Invoice 2291 shows the wrong billing address", owner: "Ife", status: 2 },
 ];
 
-function Ticket({ ticket, onAdvance }) {
+interface TicketItem {
+  id: string;
+  title: string;
+  owner: string;
+  status: number;
+}
+
+interface TicketProps {
+  ticket: TicketItem;
+  onAdvance: () => void;
+}
+
+function Ticket({ ticket, onAdvance }: TicketProps) {
   const status = STATUSES[ticket.status];
   return (
     <article className={`ticket ticket--${ticket.status}`}>
@@ -35,7 +47,7 @@ function Ticket({ ticket, onAdvance }) {
 export default function Landing() {
   const [tickets, setTickets] = useState(INITIAL_TICKETS);
 
-  const advance = (id) =>
+  const advance = (id: string) =>
     setTickets((list) =>
       list.map((t) => (t.id === id ? { ...t, status: (t.status + 1) % STATUSES.length } : t))
     );
